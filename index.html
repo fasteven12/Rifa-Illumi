@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rifa Illumi — Boletas Disponibles</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-2: #18223d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-2: #0f766e;
+      --avail: #10b981;
+      --res: #f59e0b;
+      --sold: #ef4444;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b1020 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 16, 32, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .controls {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    button.primary {
+      background: var(--accent-2);
+      border-color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent); color: #052e2b; }
+    button.secondary { cursor: pointer; background: var(--card-2); }
+    main { padding: 18px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .ticket {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .ticket:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .ticket.reservada { opacity: 0.82; border-color: rgba(245, 158, 11, 0.45); }
+    .ticket.pagada { opacity: 0.55; border-color: rgba(239, 68, 68, 0.45); }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .b-num { font-weight: 800; color: var(--text); font-size: 1rem; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.disponible { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge.reservada { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.pagada { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .nums {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .nums span {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 0;
+      letter-spacing: 1px;
+    }
+    .ticket-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: auto;
+    }
+    .ticket-actions button { padding: 6px 8px; font-size: 0.8rem; }
+    .cart-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(940px, calc(100% - 24px));
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      z-index: 30;
+    }
+    .cart-items { font-size: 0.88rem; color: #cbd5e1; }
+    .cart-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cart-actions button { width: auto; padding: 8px 14px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(560px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+      padding: 10px;
+      font-family: inherit;
+    }
+    .organizer-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-row">
+        <div>
+          <h1>Rifa Illumi — Boletas Disponibles</h1>
+          <div class="subtitle">Selecciona tus boletas y envíalas por WhatsApp para reservar o comprar.</div>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="controls">
+        <select id="talonarioFilter">
+          <option value="all">Todos los talonarios (1–12)</option>
+        </select>
+        <select id="statusFilter">
+          <option value="disponible">Solo disponibles</option>
+          <option value="all">Todas (333 boletas)</option>
+          <option value="reservada">Reservadas</option>
+          <option value="pagada">Pagadas</option>
+        </select>
+        <input id="searchInput" type="text" placeholder="Buscar boleta o número (ej. 045, 777)..." />
+        <button class="secondary" id="organizerBtn" type="button">Modo organizador</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid" id="grid"></div>
+    <div style="height: 96px;"></div>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-items" id="cartSummary">No has seleccionado boletas todavía.</div>
+    <div class="cart-actions">
+      <button class="secondary" id="clearCartBtn" type="button">Limpiar</button>
+      <button class="primary" id="whatsappBtn" type="button">Pedir por WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="organizerModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Modo organizador (estados locales en este navegador)</strong>
+        <button class="secondary" style="width:auto; padding:5px 10px;" id="closeModalBtn">Cerrar</button>
+      </div>
+      <div class="organizer-note">
+        Pega números de boleta separados por coma (ej. <code>1, 2, 15, 331</code>) para marcarlos como Pagadas, Reservadas o Disponibles, o exportar el JSON de estados para republicar la página.
+      </div>
+      <textarea id="bulkInput" placeholder="1, 2, 3, 14, 108..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="primary" style="width:auto;" id="markPagadaBtn">Marcar Pagadas</button>
+        <button class="secondary" style="width:auto;" id="markReservadaBtn">Marcar Reservadas</button>
+        <button class="secondary" style="width:auto;" id="markDisponibleBtn">Marcar Disponibles</button>
+        <button class="secondary" style="width:auto;" id="exportJsonBtn">Copiar JSON estados</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOLETAS = [{"b": 1, "t": 1, "n1": "377", "n2": "431", "n3": "522"}, {"b": 2, "t": 1, "n1": "635", "n2": "960", "n3": "902"}, {"b": 3, "t": 1, "n1": "220", "n2": "502", "n3": "428"}, {"b": 4, "t": 1, "n1": "561", "n2": "836", "n3": "176"}, {"b": 5, "t": 1, "n1": "896", "n2": "544", "n3": "985"}, {"b": 6, "t": 1, "n1": "597", "n2": "365", "n3": "003"}, {"b": 7, "t": 1, "n1": "890", "n2": "921", "n3": "440"}, {"b": 8, "t": 1, "n1": "628", "n2": "499", "n3": "996"}, {"b": 9, "t": 1, "n1": "442", "n2": "780", "n3": "323"}, {"b": 10, "t": 1, "n1": "542", "n2": "636", "n3": "283"}, {"b": 11, "t": 1, "n1": "016", "n2": "784", "n3": "927"}, {"b": 12, "t": 1, "n1": "036", "n2": "853", "n3": "494"}, {"b": 13, "t": 1, "n1": "869", "n2": "954", "n3": "466"}, {"b": 14, "t": 1, "n1": "038", "n2": "310", "n3": "885"}, {"b": 15, "t": 1, "n1": "147", "n2": "124", "n3": "798"}, {"b": 16, "t": 1, "n1": "689", "n2": "019", "n3": "270"}, {"b": 17, "t": 1, "n1": "783", "n2": "744", "n3": "650"}, {"b": 18, "t": 1, "n1": "586", "n2": "566", "n3": "859"}, {"b": 19, "t": 1, "n1": "367", "n2": "785", "n3": "157"}, {"b": 20, "t": 1, "n1": "313", "n2": "002", "n3": "454"}, {"b": 21, "t": 1, "n1": "412", "n2": "855", "n3": "203"}, {"b": 22, "t": 1, "n1": "734", "n2": "054", "n3": "916"}, {"b": 23, "t": 1, "n1": "209", "n2": "274", "n3": "995"}, {"b": 24, "t": 1, "n1": "796", "n2": "857", "n3": "407"}, {"b": 25, "t": 1, "n1": "339", "n2": "317", "n3": "174"}, {"b": 26, "t": 1, "n1": "066", "n2": "906", "n3": "767"}, {"b": 27, "t": 1, "n1": "386", "n2": "364", "n3": "151"}, {"b": 28, "t": 1, "n1": "695", "n2": "793", "n3": "024"}, {"b": 29, "t": 1, "n1": "964", "n2": "290", "n3": "336"}, {"b": 30, "t": 1, "n1": "549", "n2": "346", "n3": "246"}, {"b": 31, "t": 2, "n1": "929", "n2": "025", "n3": "736"}, {"b": 32, "t": 2, "n1": "085", "n2": "484", "n3": "579"}, {"b": 33, "t": 2, "n1": "661", "n2": "732", "n3": "413"}, {"b": 34, "t": 2, "n1": "553", "n2": "381", "n3": "802"}, {"b": 35, "t": 2, "n1": "048", "n2": "253", "n3": "786"}, {"b": 36, "t": 2, "n1": "589", "n2": "032", "n3": "044"}, {"b": 37, "t": 2, "n1": "092", "n2": "941", "n3": "721"}, {"b": 38, "t": 2, "n1": "169", "n2": "642", "n3": "304"}, {"b": 39, "t": 2, "n1": "422", "n2": "126", "n3": "943"}, {"b": 40, "t": 2, "n1": "937", "n2": "657", "n3": "726"}, {"b": 41, "t": 2, "n1": "644", "n2": "545", "n3": "247"}, {"b": 42, "t": 2, "n1": "735", "n2": "416", "n3": "237"}, {"b": 43, "t": 2, "n1": "457", "n2": "639", "n3": "541"}, {"b": 44, "t": 2, "n1": "852", "n2": "307", "n3": "819"}, {"b": 45, "t": 2, "n1": "621", "n2": "527", "n3": "616"}, {"b": 46, "t": 2, "n1": "576", "n2": "897", "n3": "275"}, {"b": 47, "t": 2, "n1": "129", "n2": "178", "n3": "588"}, {"b": 48, "t": 2, "n1": "513", "n2": "150", "n3": "914"}, {"b": 49, "t": 2, "n1": "080", "n2": "462", "n3": "372"}, {"b": 50, "t": 2, "n1": "872", "n2": "705", "n3": "850"}, {"b": 51, "t": 2, "n1": "832", "n2": "632", "n3": "223"}, {"b": 52, "t": 2, "n1": "333", "n2": "737", "n3": "758"}, {"b": 53, "t": 2, "n1": "215", "n2": "506", "n3": "599"}, {"b": 54, "t": 2, "n1": "340", "n2": "059", "n3": "282"}, {"b": 55, "t": 2, "n1": "930", "n2": "828", "n3": "361"}, {"b": 56, "t": 2, "n1": "830", "n2": "065", "n3": "109"}, {"b": 57, "t": 2, "n1": "496", "n2": "879", "n3": "155"}, {"b": 58, "t": 2, "n1": "583", "n2": "005", "n3": "975"}, {"b": 59, "t": 2, "n1": "345", "n2": "940", "n3": "920"}, {"b": 60, "t": 2, "n1": "551", "n2": "168", "n3": "581"}, {"b": 61, "t": 3, "n1": "111", "n2": "354", "n3": "067"}, {"b": 62, "t": 3, "n1": "808", "n2": "926", "n3": "289"}, {"b": 63, "t": 3, "n1": "202", "n2": "563", "n3": "659"}, {"b": 64, "t": 3, "n1": "417", "n2": "618", "n3": "172"}, {"b": 65, "t": 3, "n1": "598", "n2": "077", "n3": "630"}, {"b": 66, "t": 3, "n1": "232", "n2": "465", "n3": "022"}, {"b": 67, "t": 3, "n1": "271", "n2": "901", "n3": "809"}, {"b": 68, "t": 3, "n1": "932", "n2": "844", "n3": "330"}, {"b": 69, "t": 3, "n1": "487", "n2": "602", "n3": "641"}, {"b": 70, "t": 3, "n1": "918", "n2": "162", "n3": "768"}, {"b": 71, "t": 3, "n1": "935", "n2": "900", "n3": "083"}, {"b": 72, "t": 3, "n1": "337", "n2": "084", "n3": "907"}, {"b": 73, "t": 3, "n1": "117", "n2": "309", "n3": "449"}, {"b": 74, "t": 3, "n1": "498", "n2": "351", "n3": "371"}, {"b": 75, "t": 3, "n1": "696", "n2": "403", "n3": "881"}, {"b": 76, "t": 3, "n1": "029", "n2": "606", "n3": "090"}, {"b": 77, "t": 3, "n1": "585", "n2": "390", "n3": "913"}, {"b": 78, "t": 3, "n1": "815", "n2": "306", "n3": "811"}, {"b": 79, "t": 3, "n1": "296", "n2": "409", "n3": "190"}, {"b": 80, "t": 3, "n1": "682", "n2": "269", "n3": "645"}, {"b": 81, "t": 3, "n1": "148", "n2": "967", "n3": "770"}, {"b": 82, "t": 3, "n1": "861", "n2": "184", "n3": "971"}, {"b": 83, "t": 3, "n1": "848", "n2": "745", "n3": "723"}, {"b": 84, "t": 3, "n1": "587", "n2": "977", "n3": "094"}, {"b": 85, "t": 3, "n1": "973", "n2": "398", "n3": "355"}, {"b": 86, "t": 3, "n1": "352", "n2": "677", "n3": "666"}, {"b": 87, "t": 3, "n1": "536", "n2": "794", "n3": "871"}, {"b": 88, "t": 3, "n1": "708", "n2": "052", "n3": "610"}, {"b": 89, "t": 3, "n1": "894", "n2": "876", "n3": "956"}, {"b": 90, "t": 3, "n1": "842", "n2": "519", "n3": "229"}, {"b": 91, "t": 4, "n1": "669", "n2": "891", "n3": "670"}, {"b": 92, "t": 4, "n1": "331", "n2": "049", "n3": "838"}, {"b": 93, "t": 4, "n1": "236", "n2": "747", "n3": "613"}, {"b": 94, "t": 4, "n1": "073", "n2": "707", "n3": "277"}, {"b": 95, "t": 4, "n1": "607", "n2": "170", "n3": "788"}, {"b": 96, "t": 4, "n1": "241", "n2": "931", "n3": "837"}, {"b": 97, "t": 4, "n1": "699", "n2": "933", "n3": "288"}, {"b": 98, "t": 4, "n1": "112", "n2": "970", "n3": "298"}, {"b": 99, "t": 4, "n1": "384", "n2": "464", "n3": "966"}, {"b": 100, "t": 4, "n1": "295", "n2": "999", "n3": "860"}, {"b": 101, "t": 4, "n1": "982", "n2": "626", "n3": "210"}, {"b": 102, "t": 4, "n1": "240", "n2": "031", "n3": "397"}, {"b": 103, "t": 4, "n1": "456", "n2": "197", "n3": "772"}, {"b": 104, "t": 4, "n1": "679", "n2": "741", "n3": "469"}, {"b": 105, "t": 4, "n1": "376", "n2": "822", "n3": "799"}, {"b": 106, "t": 4, "n1": "021", "n2": "380", "n3": "789"}, {"b": 107, "t": 4, "n1": "026", "n2": "619", "n3": "674"}, {"b": 108, "t": 4, "n1": "577", "n2": "508", "n3": "177"}, {"b": 109, "t": 4, "n1": "777", "n2": "479", "n3": "994"}, {"b": 110, "t": 4, "n1": "015", "n2": "297", "n3": "746"}, {"b": 111, "t": 4, "n1": "769", "n2": "753", "n3": "206"}, {"b": 112, "t": 4, "n1": "127", "n2": "993", "n3": "968"}, {"b": 113, "t": 4, "n1": "004", "n2": "078", "n3": "495"}, {"b": 114, "t": 4, "n1": "095", "n2": "035", "n3": "252"}, {"b": 115, "t": 4, "n1": "421", "n2": "149", "n3": "934"}, {"b": 116, "t": 4, "n1": "053", "n2": "997", "n3": "020"}, {"b": 117, "t": 4, "n1": "489", "n2": "981", "n3": "276"}, {"b": 118, "t": 4, "n1": "406", "n2": "239", "n3": "420"}, {"b": 119, "t": 4, "n1": "408", "n2": "775", "n3": "627"}, {"b": 120, "t": 4, "n1": "405", "n2": "285", "n3": "254"}, {"b": 121, "t": 5, "n1": "547", "n2": "144", "n3": "452"}, {"b": 122, "t": 5, "n1": "719", "n2": "633", "n3": "979"}, {"b": 123, "t": 5, "n1": "234", "n2": "378", "n3": "198"}, {"b": 124, "t": 5, "n1": "668", "n2": "463", "n3": "805"}, {"b": 125, "t": 5, "n1": "752", "n2": "486", "n3": "243"}, {"b": 126, "t": 5, "n1": "863", "n2": "980", "n3": "180"}, {"b": 127, "t": 5, "n1": "093", "n2": "437", "n3": "268"}, {"b": 128, "t": 5, "n1": "944", "n2": "039", "n3": "515"}, {"b": 129, "t": 5, "n1": "280", "n2": "388", "n3": "248"}, {"b": 130, "t": 5, "n1": "118", "n2": "159", "n3": "558"}, {"b": 131, "t": 5, "n1": "491", "n2": "430", "n3": "182"}, {"b": 132, "t": 5, "n1": "320", "n2": "086", "n3": "562"}, {"b": 133, "t": 5, "n1": "924", "n2": "012", "n3": "646"}, {"b": 134, "t": 5, "n1": "550", "n2": "321", "n3": "573"}, {"b": 135, "t": 5, "n1": "061", "n2": "612", "n3": "244"}, {"b": 136, "t": 5, "n1": "763", "n2": "432", "n3": "998"}, {"b": 137, "t": 5, "n1": "604", "n2": "425", "n3": "255"}, {"b": 138, "t": 5, "n1": "008", "n2": "939", "n3": "692"}, {"b": 139, "t": 5, "n1": "362", "n2": "441", "n3": "972"}, {"b": 140, "t": 5, "n1": "739", "n2": "984", "n3": "063"}, {"b": 141, "t": 5, "n1": "488", "n2": "884", "n3": "868"}, {"b": 142, "t": 5, "n1": "615", "n2": "733", "n3": "959"}, {"b": 143, "t": 5, "n1": "978", "n2": "173", "n3": "843"}, {"b": 144, "t": 5, "n1": "444", "n2": "154", "n3": "704"}, {"b": 145, "t": 5, "n1": "656", "n2": "224", "n3": "179"}, {"b": 146, "t": 5, "n1": "056", "n2": "427", "n3": "011"}, {"b": 147, "t": 5, "n1": "790", "n2": "893", "n3": "925"}, {"b": 148, "t": 5, "n1": "314", "n2": "286", "n3": "693"}, {"b": 149, "t": 5, "n1": "139", "n2": "983", "n3": "458"}, {"b": 150, "t": 5, "n1": "718", "n2": "060", "n3": "814"}, {"b": 151, "t": 6, "n1": "756", "n2": "497", "n3": "480"}, {"b": 152, "t": 6, "n1": "620", "n2": "575", "n3": "292"}, {"b": 153, "t": 6, "n1": "211", "n2": "694", "n3": "071"}, {"b": 154, "t": 6, "n1": "873", "n2": "555", "n3": "319"}, {"b": 155, "t": 6, "n1": "915", "n2": "518", "n3": "471"}, {"b": 156, "t": 6, "n1": "018", "n2": "145", "n3": "260"}, {"b": 157, "t": 6, "n1": "655", "n2": "363", "n3": "567"}, {"b": 158, "t": 6, "n1": "316", "n2": "294", "n3": "188"}, {"b": 159, "t": 6, "n1": "131", "n2": "698", "n3": "374"}, {"b": 160, "t": 6, "n1": "153", "n2": "228", "n3": "213"}, {"b": 161, "t": 6, "n1": "887", "n2": "687", "n3": "765"}, {"b": 162, "t": 6, "n1": "877", "n2": "227", "n3": "212"}, {"b": 163, "t": 6, "n1": "572", "n2": "942", "n3": "903"}, {"b": 164, "t": 6, "n1": "191", "n2": "895", "n3": "658"}, {"b": 165, "t": 6, "n1": "559", "n2": "121", "n3": "965"}, {"b": 166, "t": 6, "n1": "912", "n2": "728", "n3": "800"}, {"b": 167, "t": 6, "n1": "014", "n2": "034", "n3": "554"}, {"b": 168, "t": 6, "n1": "134", "n2": "128", "n3": "393"}, {"b": 169, "t": 6, "n1": "122", "n2": "928", "n3": "826"}, {"b": 170, "t": 6, "n1": "132", "n2": "459", "n3": "955"}, {"b": 171, "t": 6, "n1": "634", "n2": "945", "n3": "481"}, {"b": 172, "t": 6, "n1": "991", "n2": "259", "n3": "106"}, {"b": 173, "t": 6, "n1": "922", "n2": "389", "n3": "358"}, {"b": 174, "t": 6, "n1": "120", "n2": "230", "n3": "526"}, {"b": 175, "t": 6, "n1": "601", "n2": "990", "n3": "135"}, {"b": 176, "t": 6, "n1": "332", "n2": "711", "n3": "096"}, {"b": 177, "t": 6, "n1": "392", "n2": "528", "n3": "140"}, {"b": 178, "t": 6, "n1": "600", "n2": "189", "n3": "812"}, {"b": 179, "t": 6, "n1": "341", "n2": "568", "n3": "950"}, {"b": 180, "t": 6, "n1": "493", "n2": "714", "n3": "651"}, {"b": 181, "t": 7, "n1": "596", "n2": "804", "n3": "328"}, {"b": 182, "t": 7, "n1": "123", "n2": "531", "n3": "686"}, {"b": 183, "t": 7, "n1": "671", "n2": "797", "n3": "281"}, {"b": 184, "t": 7, "n1": "193", "n2": "743", "n3": "590"}, {"b": 185, "t": 7, "n1": "870", "n2": "538", "n3": "042"}, {"b": 186, "t": 7, "n1": "434", "n2": "114", "n3": "046"}, {"b": 187, "t": 7, "n1": "171", "n2": "806", "n3": "823"}, {"b": 188, "t": 7, "n1": "368", "n2": "483", "n3": "774"}, {"b": 189, "t": 7, "n1": "505", "n2": "609", "n3": "514"}, {"b": 190, "t": 7, "n1": "265", "n2": "194", "n3": "546"}, {"b": 191, "t": 7, "n1": "592", "n2": "181", "n3": "874"}, {"b": 192, "t": 7, "n1": "664", "n2": "010", "n3": "401"}, {"b": 193, "t": 7, "n1": "582", "n2": "501", "n3": "222"}, {"b": 194, "t": 7, "n1": "951", "n2": "530", "n3": "782"}, {"b": 195, "t": 7, "n1": "569", "n2": "593", "n3": "383"}, {"b": 196, "t": 7, "n1": "684", "n2": "385", "n3": "523"}, {"b": 197, "t": 7, "n1": "256", "n2": "962", "n3": "267"}, {"b": 198, "t": 7, "n1": "327", "n2": "748", "n3": "006"}, {"b": 199, "t": 7, "n1": "382", "n2": "716", "n3": "643"}, {"b": 200, "t": 7, "n1": "875", "n2": "070", "n3": "578"}, {"b": 201, "t": 7, "n1": "690", "n2": "847", "n3": "681"}, {"b": 202, "t": 7, "n1": "864", "n2": "439", "n3": "557"}, {"b": 203, "t": 7, "n1": "045", "n2": "755", "n3": "411"}, {"b": 204, "t": 7, "n1": "923", "n2": "675", "n3": "175"}, {"b": 205, "t": 7, "n1": "490", "n2": "614", "n3": "231"}, {"b": 206, "t": 7, "n1": "074", "n2": "724", "n3": "862"}, {"b": 207, "t": 7, "n1": "400", "n2": "196", "n3": "429"}, {"b": 208, "t": 7, "n1": "062", "n2": "450", "n3": "460"}, {"b": 209, "t": 7, "n1": "468", "n2": "301", "n3": "524"}, {"b": 210, "t": 7, "n1": "858", "n2": "133", "n3": "141"}, {"b": 211, "t": 8, "n1": "552", "n2": "445", "n3": "023"}, {"b": 212, "t": 8, "n1": "258", "n2": "219", "n3": "119"}, {"b": 213, "t": 8, "n1": "152", "n2": "305", "n3": "273"}, {"b": 214, "t": 8, "n1": "446", "n2": "284", "n3": "037"}, {"b": 215, "t": 8, "n1": "072", "n2": "969", "n3": "535"}, {"b": 216, "t": 8, "n1": "404", "n2": "761", "n3": "028"}, {"b": 217, "t": 8, "n1": "075", "n2": "540", "n3": "476"}, {"b": 218, "t": 8, "n1": "161", "n2": "419", "n3": "125"}, {"b": 219, "t": 8, "n1": "402", "n2": "605", "n3": "688"}, {"b": 220, "t": 8, "n1": "199", "n2": "278", "n3": "293"}, {"b": 221, "t": 8, "n1": "249", "n2": "905", "n3": "638"}, {"b": 222, "t": 8, "n1": "509", "n2": "470", "n3": "357"}, {"b": 223, "t": 8, "n1": "204", "n2": "730", "n3": "867"}, {"b": 224, "t": 8, "n1": "678", "n2": "840", "n3": "414"}, {"b": 225, "t": 8, "n1": "410", "n2": "958", "n3": "904"}, {"b": 226, "t": 8, "n1": "625", "n2": "560", "n3": "801"}, {"b": 227, "t": 8, "n1": "311", "n2": "919", "n3": "738"}, {"b": 228, "t": 8, "n1": "691", "n2": "097", "n3": "676"}, {"b": 229, "t": 8, "n1": "762", "n2": "880", "n3": "478"}, {"b": 230, "t": 8, "n1": "725", "n2": "322", "n3": "089"}, {"b": 231, "t": 8, "n1": "617", "n2": "347", "n3": "360"}, {"b": 232, "t": 8, "n1": "653", "n2": "503", "n3": "953"}, {"b": 233, "t": 8, "n1": "662", "n2": "043", "n3": "263"}, {"b": 234, "t": 8, "n1": "099", "n2": "817", "n3": "709"}, {"b": 235, "t": 8, "n1": "426", "n2": "088", "n3": "207"}, {"b": 236, "t": 8, "n1": "102", "n2": "703", "n3": "899"}, {"b": 237, "t": 8, "n1": "115", "n2": "720", "n3": "813"}, {"b": 238, "t": 8, "n1": "717", "n2": "448", "n3": "391"}, {"b": 239, "t": 8, "n1": "751", "n2": "532", "n3": "539"}, {"b": 240, "t": 8, "n1": "013", "n2": "992", "n3": "543"}, {"b": 241, "t": 9, "n1": "706", "n2": "195", "n3": "216"}, {"b": 242, "t": 9, "n1": "722", "n2": "886", "n3": "665"}, {"b": 243, "t": 9, "n1": "051", "n2": "865", "n3": "262"}, {"b": 244, "t": 9, "n1": "710", "n2": "727", "n3": "017"}, {"b": 245, "t": 9, "n1": "883", "n2": "163", "n3": "516"}, {"b": 246, "t": 9, "n1": "680", "n2": "781", "n3": "183"}, {"b": 247, "t": 9, "n1": "556", "n2": "218", "n3": "105"}, {"b": 248, "t": 9, "n1": "461", "n2": "110", "n3": "938"}, {"b": 249, "t": 9, "n1": "394", "n2": "882", "n3": "988"}, {"b": 250, "t": 9, "n1": "418", "n2": "731", "n3": "839"}, {"b": 251, "t": 9, "n1": "565", "n2": "166", "n3": "949"}, {"b": 252, "t": 9, "n1": "791", "n2": "326", "n3": "348"}, {"b": 253, "t": 9, "n1": "976", "n2": "369", "n3": "963"}, {"b": 254, "t": 9, "n1": "595", "n2": "264", "n3": "160"}, {"b": 255, "t": 9, "n1": "455", "n2": "373", "n3": "779"}, {"b": 256, "t": 9, "n1": "226", "n2": "851", "n3": "318"}, {"b": 257, "t": 9, "n1": "100", "n2": "957", "n3": "040"}, {"b": 258, "t": 9, "n1": "315", "n2": "648", "n3": "754"}, {"b": 259, "t": 9, "n1": "353", "n2": "324", "n3": "308"}, {"b": 260, "t": 9, "n1": "987", "n2": "946", "n3": "534"}, {"b": 261, "t": 9, "n1": "050", "n2": "673", "n3": "217"}, {"b": 262, "t": 9, "n1": "107", "n2": "069", "n3": "824"}, {"b": 263, "t": 9, "n1": "759", "n2": "584", "n3": "529"}, {"b": 264, "t": 9, "n1": "961", "n2": "165", "n3": "702"}, {"b": 265, "t": 9, "n1": "571", "n2": "818", "n3": "087"}, {"b": 266, "t": 9, "n1": "849", "n2": "520", "n3": "108"}, {"b": 267, "t": 9, "n1": "771", "n2": "113", "n3": "201"}, {"b": 268, "t": 9, "n1": "379", "n2": "654", "n3": "816"}, {"b": 269, "t": 9, "n1": "349", "n2": "415", "n3": "101"}, {"b": 270, "t": 9, "n1": "910", "n2": "041", "n3": "000"}, {"b": 271, "t": 10, "n1": "564", "n2": "251", "n3": "238"}, {"b": 272, "t": 10, "n1": "299", "n2": "192", "n3": "287"}, {"b": 273, "t": 10, "n1": "266", "n2": "504", "n3": "225"}, {"b": 274, "t": 10, "n1": "007", "n2": "396", "n3": "757"}, {"b": 275, "t": 10, "n1": "591", "n2": "091", "n3": "764"}, {"b": 276, "t": 10, "n1": "715", "n2": "475", "n3": "773"}, {"b": 277, "t": 10, "n1": "438", "n2": "510", "n3": "279"}, {"b": 278, "t": 10, "n1": "300", "n2": "433", "n3": "663"}, {"b": 279, "t": 10, "n1": "878", "n2": "795", "n3": "424"}, {"b": 280, "t": 10, "n1": "831", "n2": "302", "n3": "138"}, {"b": 281, "t": 10, "n1": "512", "n2": "334", "n3": "359"}, {"b": 282, "t": 10, "n1": "974", "n2": "009", "n3": "649"}, {"b": 283, "t": 10, "n1": "057", "n2": "350", "n3": "821"}, {"b": 284, "t": 10, "n1": "500", "n2": "027", "n3": "098"}, {"b": 285, "t": 10, "n1": "845", "n2": "447", "n3": "631"}, {"b": 286, "t": 10, "n1": "854", "n2": "477", "n3": "443"}, {"b": 287, "t": 10, "n1": "622", "n2": "399", "n3": "185"}, {"b": 288, "t": 10, "n1": "136", "n2": "473", "n3": "467"}, {"b": 289, "t": 10, "n1": "103", "n2": "387", "n3": "492"}, {"b": 290, "t": 10, "n1": "911", "n2": "158", "n3": "986"}, {"b": 291, "t": 10, "n1": "375", "n2": "936", "n3": "342"}, {"b": 292, "t": 10, "n1": "667", "n2": "130", "n3": "611"}, {"b": 293, "t": 10, "n1": "001", "n2": "807", "n3": "137"}, {"b": 294, "t": 10, "n1": "580", "n2": "511", "n3": "803"}, {"b": 295, "t": 10, "n1": "623", "n2": "076", "n3": "917"}, {"b": 296, "t": 10, "n1": "685", "n2": "208", "n3": "834"}, {"b": 297, "t": 10, "n1": "451", "n2": "453", "n3": "485"}, {"b": 298, "t": 10, "n1": "778", "n2": "701", "n3": "081"}, {"b": 299, "t": 10, "n1": "712", "n2": "749", "n3": "683"}, {"b": 300, "t": 10, "n1": "338", "n2": "713", "n3": "750"}, {"b": 301, "t": 11, "n1": "142", "n2": "888", "n3": "898"}, {"b": 302, "t": 11, "n1": "033", "n2": "672", "n3": "068"}, {"b": 303, "t": 11, "n1": "517", "n2": "507", "n3": "272"}, {"b": 304, "t": 11, "n1": "533", "n2": "187", "n3": "989"}, {"b": 305, "t": 11, "n1": "760", "n2": "312", "n3": "697"}, {"b": 306, "t": 11, "n1": "335", "n2": "303", "n3": "740"}, {"b": 307, "t": 11, "n1": "810", "n2": "395", "n3": "829"}, {"b": 308, "t": 11, "n1": "164", "n2": "370", "n3": "366"}, {"b": 309, "t": 11, "n1": "537", "n2": "846", "n3": "329"}, {"b": 310, "t": 11, "n1": "660", "n2": "257", "n3": "143"}, {"b": 311, "t": 11, "n1": "186", "n2": "948", "n3": "291"}, {"b": 312, "t": 11, "n1": "909", "n2": "245", "n3": "825"}, {"b": 313, "t": 11, "n1": "436", "n2": "866", "n3": "030"}, {"b": 314, "t": 11, "n1": "205", "n2": "827", "n3": "167"}, {"b": 315, "t": 11, "n1": "325", "n2": "423", "n3": "261"}, {"b": 316, "t": 11, "n1": "435", "n2": "792", "n3": "835"}, {"b": 317, "t": 11, "n1": "200", "n2": "344", "n3": "908"}, {"b": 318, "t": 11, "n1": "343", "n2": "776", "n3": "637"}, {"b": 319, "t": 11, "n1": "640", "n2": "233", "n3": "214"}, {"b": 320, "t": 11, "n1": "156", "n2": "889", "n3": "472"}, {"b": 321, "t": 11, "n1": "841", "n2": "079", "n3": "525"}, {"b": 322, "t": 11, "n1": "548", "n2": "058", "n3": "856"}, {"b": 323, "t": 11, "n1": "574", "n2": "892", "n3": "570"}, {"b": 324, "t": 11, "n1": "235", "n2": "652", "n3": "787"}, {"b": 325, "t": 11, "n1": "820", "n2": "082", "n3": "700"}, {"b": 326, "t": 11, "n1": "047", "n2": "055", "n3": "603"}, {"b": 327, "t": 11, "n1": "116", "n2": "474", "n3": "608"}, {"b": 328, "t": 11, "n1": "146", "n2": "242", "n3": "250"}, {"b": 329, "t": 11, "n1": "742", "n2": "629", "n3": "221"}, {"b": 330, "t": 11, "n1": "647", "n2": "833", "n3": "952"}, {"b": 331, "t": 12, "n1": "521", "n2": "064", "n3": "624"}, {"b": 332, "t": 12, "n1": "594", "n2": "482", "n3": "356"}, {"b": 333, "t": 12, "n1": "766", "n2": "947", "n3": "104"}];
+    const STORAGE_KEY = 'rifa_illumi_states_v1';
+    const CART_KEY = 'rifa_illumi_cart_v1';
+
+    let states = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let cart = new Set(JSON.parse(localStorage.getItem(CART_KEY) || '[]'));
+
+    const talSelect = document.getElementById('talonarioFilter');
+    const maxTal = Math.max(...BOLETAS.map(x => x.t));
+    for (let t = 1; t <= maxTal; t++) {
+      const opt = document.createElement('option');
+      opt.value = String(t);
+      const items = BOLETAS.filter(x => x.t === t);
+      opt.textContent = `Talonario ${String(t).padStart(2,'0')} (${items[0].b}–${items[items.length-1].b})`;
+      talSelect.appendChild(opt);
+    }
+
+    function getStatus(b) {
+      return states[b] || 'disponible';
+    }
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+      localStorage.setItem(CART_KEY, JSON.stringify([...cart]));
+    }
+
+    function renderStats() {
+      const total = BOLETAS.length;
+      const disp = BOLETAS.filter(x => getStatus(x.b) === 'disponible').length;
+      const res = BOLETAS.filter(x => getStatus(x.b) === 'reservada').length;
+      const pag = BOLETAS.filter(x => getStatus(x.b) === 'pagada').length;
+      document.getElementById('stats').innerHTML = `
+        <span class="pill">Disponibles: <strong>${disp}</strong>/${total}</span>
+        <span class="pill">Reservadas: <strong>${res}</strong></span>
+        <span class="pill">Pagadas: <strong>${pag}</strong></span>
+      `;
+    }
+
+    function renderCart() {
+      const arr = [...cart].sort((a,b) => a - b);
+      const el = document.getElementById('cartSummary');
+      if (!arr.length) {
+        el.textContent = 'No has seleccionado boletas todavía.';
+        return;
+      }
+      el.innerHTML = `Seleccionadas (<strong>${arr.length}</strong>): ${arr.map(n => '#' + String(n).padStart(3,'0')).join(', ')}`;
+    }
+
+    function renderGrid() {
+      const talVal = talSelect.value;
+      const stVal = document.getElementById('statusFilter').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = BOLETAS.filter(item => {
+        if (talVal !== 'all' && String(item.t) !== talVal) return false;
+        const st = getStatus(item.b);
+        if (stVal !== 'all' && st !== stVal) return false;
+        if (q) {
+          const bStr = String(item.b);
+          const bPad = bStr.padStart(3, '0');
+          return bStr.includes(q) || bPad.includes(q) || item.n1.includes(q) || item.n2.includes(q) || item.n3.includes(q);
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('grid');
+      grid.innerHTML = filtered.map(item => {
+        const st = getStatus(item.b);
+        const inCart = cart.has(item.b);
+        const disabled = st !== 'disponible';
+        return `
+          <div class="ticket ${st}">
+            <div class="ticket-top">
+              <span>Tal. ${String(item.t).padStart(2,'0')}</span>
+              <span class="badge ${st}">${st}</span>
+            </div>
+            <div class="b-num">Boleta #${String(item.b).padStart(3,'0')}</div>
+            <div class="nums">
+              <span>${item.n1}</span>
+              <span>${item.n2}</span>
+              <span>${item.n3}</span>
+            </div>
+            <div class="ticket-actions">
+              <button class="${inCart ? 'primary' : 'secondary'}" ${disabled ? 'disabled' : ''} onclick="toggleCart(${item.b})">
+                ${disabled ? (st === 'pagada' ? 'Vendida' : 'Reservada') : (inCart ? 'Quitada ✓' : 'Seleccionar')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleCart = function(b) {
+      if (getStatus(b) !== 'disponible') return;
+      if (cart.has(b)) cart.delete(b);
+      else cart.add(b);
+      saveAll();
+      renderCart();
+      renderGrid();
+    };
+
+    document.getElementById('clearCartBtn').onclick = () => {
+      cart.clear();
+      saveAll();
+      renderCart();
+      renderGrid();
+    };
+
+    document.getElementById('whatsappBtn').onclick = () => {
+      const arr = [...cart].sort((a,b) => a - b);
+      if (!arr.length) {
+        alert('Selecciona al menos una boleta disponible.');
+        return;
+      }
+      const detalles = arr.map(b => {
+        const it = BOLETAS.find(x => x.b === b);
+        return `• Boleta #${String(b).padStart(3,'0')} (Tal. ${String(it.t).padStart(2,'0')}): ${it.n1} - ${it.n2} - ${it.n3}`;
+      }).join('%0A');
+      const msg = `Hola! Quisiera reservar/comprar estas boletas de *Rifa Illumi*:%0A${detalles}`;
+      const WHATSAPP_PHONE = '573138205325';
+      const cleanPhone = WHATSAPP_PHONE.replace(/\D/g, '');
+      const baseUrl = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/';
+      window.open(`${baseUrl}?text=${msg}`, '_blank');
+    };
+
+    const modal = document.getElementById('organizerModal');
+    document.getElementById('organizerBtn').onclick = () => modal.classList.add('open');
+    document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+
+    function applyBulk(newState) {
+      const raw = document.getElementById('bulkInput').value;
+      const nums = raw.split(/[,\s;]+/).map(s => parseInt(s.replace('#',''), 10)).filter(n => !isNaN(n));
+      nums.forEach(n => {
+        if (newState === 'disponible') delete states[n];
+        else {
+          states[n] = newState;
+          cart.delete(n);
+        }
+      });
+      saveAll();
+      renderStats();
+      renderCart();
+      renderGrid();
+    }
+
+    document.getElementById('markPagadaBtn').onclick = () => applyBulk('pagada');
+    document.getElementById('markReservadaBtn').onclick = () => applyBulk('reservada');
+    document.getElementById('markDisponibleBtn').onclick = () => applyBulk('disponible');
+    document.getElementById('exportJsonBtn').onclick = () => {
+      navigator.clipboard?.writeText(JSON.stringify(states));
+      alert('JSON de estados copiado al portapapeles.');
+    };
+
+    talSelect.onchange = renderGrid;
+    document.getElementById('statusFilter').onchange = renderGrid;
+    document.getElementById('searchInput').oninput = renderGrid;
+
+    renderStats();
+    renderCart();
+    renderGrid();
+  </script>
+</body>
+</html>
